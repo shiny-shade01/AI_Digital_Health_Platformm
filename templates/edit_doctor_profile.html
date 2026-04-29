@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h4 class="mb-4">✏ Edit Profile</h4>
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>Name</label>
+                        <input type="text" name="name" value="{{ doctor.name }}" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Email</label>
+                        <input type="email" name="email" value="{{ doctor.email }}" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mt-3">
+                        <label>Specialization</label>
+                        <input type="text" name="specialization" value="{{ doctor.specialization }}"
+                            class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mt-3">
+                        <label>Qualification</label>
+                        <input type="text" name="qualification" value="{{ doctor.qualification }}" class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mt-3">
+                        <label>Experience (Years)</label>
+                        <input type="number" name="experience" value="{{ doctor.experience }}" class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mt-3">
+                        <label>Certifications</label>
+                        <input type="text" name="certifications" value="{{ doctor.certifications }}"
+                            class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mt-3">
+                        <label>Availability</label>
+                        <input type="text" name="availability" value="{{ doctor.availability }}" class="form-control">
+                    </div>
+
+                    <div class="col-md-12 mt-3">
+                        <label>Bio</label>
+                        <textarea name="bio" rows="3" class="form-control">{{ doctor.bio }}</textarea>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary mt-4">Update Profile</button>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

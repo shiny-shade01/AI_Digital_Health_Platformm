@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .register-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 480px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(25px);
+        border-radius: 20px;
+        padding: 35px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        animation: fadeIn 0.4s ease;
+    }
+
+    .register-title {
+        font-weight: 700;
+        font-size: 22px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.08);
+        border: none;
+        border-radius: 50px;
+        padding: 12px 18px;
+        color: white;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        box-shadow: none;
+    }
+
+    .btn-register {
+        border-radius: 50px;
+        padding: 12px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #10b981, #06b6d4);
+        border: none;
+    }
+
+    .btn-register:hover {
+        opacity: 0.9;
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 18px;
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    .login-link a {
+        color: #38bdf8;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .password-strength {
+        height: 6px;
+        border-radius: 20px;
+        margin-top: 8px;
+        transition: 0.3s;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="register-wrapper">
+
+    <div class="register-card">
+
+        <div class="register-title">
+            🧑 Create Patient Account
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} text-center">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" onsubmit="return validatePassword()">
+
+            <!-- ✅ CSRF TOKEN -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <input type="text" name="name" class="form-control" placeholder="Full Name" required>
+            </div>
+
+            <div class="mb-3">
+                <input type="email" name="email" class="form-control" placeholder="Email address" required>
+            </div>
+
+            <div class="mb-3">
+                <input type="password" id="password" name="password" class="form-control" placeholder="Create Password"
+                    required onkeyup="checkStrength()">
+
+                <div id="strength-bar" class="password-strength"></div>
+            </div>
+
+            <div class="mb-3">
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm Password"
+                    required>
+            </div>
+
+            <button type="submit" class="btn btn-register w-100">
+                Register
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="/login">Login</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function validatePassword() {
+        const pass = document.getElementById("password").value;
+        const confirm = document.getElementById("confirmPassword").value;
+
+        if (pass !== confirm) {
+            alert("Passwords do not match.");
+            return false;
+        }
+
+        if (pass.length < 6) {
+            alert("Password must be at least 6 characters.");
+            return false;
+        }
+
+        return true;
+    }
+
+    function checkStrength() {
+        const pass = document.getElementById("password").value;
+        const bar = document.getElementById("strength-bar");
+
+        let strength = 0;
+
+        if (pass.length > 5) strength++;
+        if (pass.match(/[A-Z]/)) strength++;
+        if (pass.match(/[0-9]/)) strength++;
+        if (pass.match(/[^A-Za-z0-9]/)) strength++;
+
+        if (strength <= 1) {
+            bar.style.width = "25%";
+            bar.style.background = "#dc3545";
+        } else if (strength == 2) {
+            bar.style.width = "50%";
+            bar.style.background = "#ffc107";
+        } else if (strength == 3) {
+            bar.style.width = "75%";
+            bar.style.background = "#0d6efd";
+        } else {
+            bar.style.width = "100%";
+            bar.style.background = "#198754";
+        }
+    }
+</script>
+
+{% endblock %}

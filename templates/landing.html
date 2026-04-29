@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .hero-section {
+        padding: 100px 0 80px 0;
+    }
+
+    .hero-title {
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .hero-subtitle {
+        font-size: 18px;
+        color: #94a3b8;
+        margin-top: 20px;
+    }
+
+    .hero-buttons .btn {
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-weight: 600;
+    }
+
+    .stats-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 30px;
+        backdrop-filter: blur(12px);
+        transition: 0.3s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-6px);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .stats-number {
+        font-size: 32px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .section-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 40px;
+    }
+
+    .feature-card {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 18px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        transition: 0.3s ease;
+        height: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .feature-card h5 {
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .cta-section {
+        padding: 80px 0;
+        text-align: center;
+    }
+
+    .cta-box {
+        background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        padding: 60px;
+        border-radius: 20px;
+    }
+</style>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero-section">
+    <div class="row align-items-center">
+
+        <div class="col-lg-6">
+            <h1 class="hero-title">
+                AI-Driven Smart<br>
+                Healthcare Platform
+            </h1>
+
+            <p class="hero-subtitle">
+                Predict disease risks early. Connect with verified specialists instantly.
+                Experience secure, intelligent digital healthcare powered by AI.
+            </p>
+
+            <div class="hero-buttons mt-4">
+                <a href="/register" class="btn btn-primary-custom me-3">Get Started</a>
+                <a href="/login" class="btn btn-outline-light">Login</a>
+            </div>
+        </div>
+
+        <div class="col-lg-6 text-center">
+            <img src="https://cdn-icons-png.flaticon.com/512/2966/2966484.png" width="420" style="opacity:0.9;">
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ================= STATS ================= -->
+
+<section class="py-5">
+    <div class="row text-center g-4">
+
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">95%</div>
+                <div>Prediction Accuracy</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">24/7</div>
+                <div>AI Monitoring</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">100+</div>
+                <div>Certified Specialists</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">Enterprise</div>
+                <div>Security Architecture</div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ================= FEATURES ================= -->
+
+<section class="py-5">
+    <div class="text-center">
+        <h2 class="section-title">Enterprise Healthcare Capabilities</h2>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <h5>🧠 AI Disease Prediction</h5>
+                <p>
+                    Advanced machine learning models analyze patient data to
+                    detect heart and diabetes risks with high clinical accuracy.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <h5>👨‍⚕ Intelligent Doctor Matching</h5>
+                <p>
+                    Smart auto-assignment connects patients with appropriate
+                    specialists based on real-time risk assessment.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <h5>💬 Secure Real-Time Consultation</h5>
+                <p>
+                    End-to-end encrypted messaging with prescription sharing,
+                    appointment management and AI-powered summaries.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ================= CTA ================= -->
+
+<section class="cta-section">
+    <div class="cta-box">
+        <h2 class="mb-3">Start Your AI-Powered Health Journey Today</h2>
+        <p class="mb-4">
+            Join a secure, scalable and intelligent healthcare ecosystem.
+        </p>
+        <a href="/register" class="btn btn-light btn-lg rounded-pill px-5">
+            Create Free Account
+        </a>
+    </div>
+</section>
+
+{% endblock %}

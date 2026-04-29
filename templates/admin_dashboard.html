@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .dashboard-title {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .kpi-card {
+        border-radius: 18px;
+        transition: 0.3s ease;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .chart-card {
+        border-radius: 20px;
+        height: 420px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chart-card .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chart-container {
+        flex: 1;
+        position: relative;
+    }
+
+    .section-title {
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <h2 class="dashboard-title mb-4">
+        <i class="bi bi-hospital"></i> Enterprise Hospital Control Center
+    </h2>
+
+    <!-- ================= KPI CARDS ================= -->
+
+    <div class="row mb-4 g-4">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card text-white bg-primary shadow kpi-card text-center">
+                <div class="card-body">
+                    <i class="bi bi-person-badge fs-2"></i>
+                    <h6 class="mt-2">Doctors</h6>
+                    <h3>{{ total_doctors|default(0) }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card text-white bg-success shadow kpi-card text-center">
+                <div class="card-body">
+                    <i class="bi bi-people fs-2"></i>
+                    <h6 class="mt-2">Patients</h6>
+                    <h3>{{ total_patients|default(0) }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card text-white bg-danger shadow kpi-card text-center">
+                <div class="card-body">
+                    <i class="bi bi-activity fs-2"></i>
+                    <h6 class="mt-2">Predictions</h6>
+                    <h3>{{ total_predictions|default(0) }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card text-dark bg-warning shadow kpi-card text-center">
+                <div class="card-body">
+                    <i class="bi bi-calendar-check fs-2"></i>
+                    <h6 class="mt-2">Appointments</h6>
+                    <h3>{{ total_appointments|default(0) }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= ANALYTICS ================= -->
+
+    <div class="row mb-4 g-4">
+
+        <div class="col-lg-6">
+            <div class="card shadow chart-card">
+                <div class="card-body">
+                    <h5 class="section-title">
+                        <i class="bi bi-pie-chart-fill text-danger"></i>
+                        Risk Distribution Overview
+                    </h5>
+                    <div class="chart-container">
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow chart-card">
+                <div class="card-body">
+                    <h5 class="section-title">
+                        <i class="bi bi-bar-chart-fill text-primary"></i>
+                        System Performance Metrics
+                    </h5>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= ADD DOCTOR ================= -->
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <h5 class="section-title">
+                <i class="bi bi-person-plus"></i> Add New Doctor
+            </h5>
+
+            <form method="POST" action="/admin/add-doctor">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <input type="text" name="name" class="form-control" placeholder="Doctor Name" required>
+                    </div>
+
+                    <div class="col-md-3">
+                        <input type="email" name="email" class="form-control" placeholder="Email" required>
+                    </div>
+
+                    <div class="col-md-2">
+                        <input type="password" name="password" class="form-control" placeholder="Password" required>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="specialization" class="form-select" required>
+                            <option value="">Specialization</option>
+                            <option>Cardiologist</option>
+                            <option>Endocrinologist</option>
+                            <option>Neurologist</option>
+                            <option>General Physician</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Add Doctor
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= DOCTOR MANAGEMENT ================= -->
+
+    <div class="card shadow mb-4" style="border-radius:20px;">
+        <div class="card-body">
+
+            <h5 class="section-title">
+                <i class="bi bi-person-lines-fill text-primary"></i>
+                Doctor Management
+            </h5>
+
+            {% if doctors %}
+
+            <div class="table-responsive">
+                <table class="table align-middle table-hover">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Specialization</th>
+                            <th>Joined</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for doctor in doctors %}
+                        <tr>
+                            <td>
+                                <strong>{{ doctor.name }}</strong>
+                            </td>
+                            <td>{{ doctor.email }}</td>
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    {{ doctor.specialization }}
+                                </span>
+                            </td>
+                            <td>{{ doctor.created_at }}</td>
+                            <td class="text-center">
+                                <form method="POST" action="/admin/delete-doctor/{{ doctor.id }}"
+                                    onsubmit="return confirm('Are you sure you want to remove this doctor?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Remove
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+            <div class="alert alert-info">
+                No doctors added yet.
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= CHART DATA ================= -->
+
+<div id="chartData" data-high="{{ high_count|default(0) }}" data-moderate="{{ moderate_count|default(0) }}"
+    data-low="{{ low_count|default(0) }}" data-doctors="{{ total_doctors|default(0) }}"
+    data-patients="{{ total_patients|default(0) }}" data-predictions="{{ total_predictions|default(0) }}"
+    data-appointments="{{ total_appointments|default(0) }}">
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const el = document.getElementById("chartData");
+
+        const high = parseInt(el.dataset.high);
+        const moderate = parseInt(el.dataset.moderate);
+        const low = parseInt(el.dataset.low);
+
+        const totalDoctors = parseInt(el.dataset.doctors);
+        const totalPatients = parseInt(el.dataset.patients);
+        const totalPredictions = parseInt(el.dataset.predictions);
+        const totalAppointments = parseInt(el.dataset.appointments);
+
+        // Risk Chart
+        new Chart(document.getElementById("riskChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["High Risk", "Moderate Risk", "Low Risk"],
+                datasets: [{
+                    data: [high, moderate, low],
+                    backgroundColor: ["#dc3545", "#ffc107", "#198754"],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: "bottom" }
+                }
+            }
+        });
+
+        // Metrics Chart
+        new Chart(document.getElementById("monthlyChart"), {
+            type: "bar",
+            data: {
+                labels: ["Doctors", "Patients", "Predictions", "Appointments"],
+                datasets: [{
+                    data: [
+                        totalDoctors,
+                        totalPatients,
+                        totalPredictions,
+                        totalAppointments
+                    ],
+                    backgroundColor: "#0d6efd",
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<style>
+    .chat-wrapper {
+        max-width: 950px;
+        margin: auto;
+    }
+
+    .chat-header {
+        background: linear-gradient(90deg, #0d6efd, #0dcaf0);
+        color: white;
+        padding: 18px 20px;
+        border-radius: 14px 14px 0 0;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .chat-box {
+        height: 550px;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f4f7fb;
+        border-radius: 0 0 14px 14px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .message {
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        border-radius: 18px;
+        max-width: 70%;
+        font-size: 14px;
+        position: relative;
+        word-wrap: break-word;
+    }
+
+    .sent {
+        background: #0d6efd;
+        color: white;
+        align-self: flex-end;
+    }
+
+    .received {
+        background: #e9ecef;
+        align-self: flex-start;
+    }
+
+    .timestamp {
+        font-size: 10px;
+        opacity: 0.7;
+        margin-top: 5px;
+        text-align: right;
+    }
+
+    .chat-input {
+        margin-top: 15px;
+        display: flex;
+    }
+
+    .prescription-card {
+        background: #ffffff;
+        border-left: 4px solid #198754;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .prescription-title {
+        font-weight: 600;
+        color: #198754;
+        margin-bottom: 6px;
+    }
+
+    .chat-image {
+        max-width: 220px;
+        border-radius: 10px;
+        margin-top: 5px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .chat-image:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="container py-4 chat-wrapper">
+
+    <div class="chat-header">
+        Secure Consultation with {{ receiver.name }}
+    </div>
+
+    <div id="chatBox" class="chat-box">
+        {% for msg in messages %}
+        <div class="message {% if msg.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
+            {{ msg.message }}
+            <div class="timestamp">{{ msg.created_at }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="chat-input">
+        <input type="text" id="messageInput" class="form-control me-2" placeholder="Type message..."
+            onkeypress="handleKey(event)">
+
+        <button onclick="sendMessage()" class="btn btn-primary">Send</button>
+
+        {% if session['role'] == 'doctor' %}
+        <button onclick="triggerImageUpload()" class="btn btn-success ms-2">
+            Prescription
+        </button>
+        <input type="file" id="imageInput" accept="image/*" hidden onchange="sendImage(event)">
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+    const socket = io();
+
+    const chatBox = document.getElementById("chatBox");
+    const currentUser = parseInt("{{ session['user_id'] }}");
+    const chatReceiver = parseInt("{{ receiver_id }}");
+
+    socket.on("connect", function () {
+        console.log("Connected:", socket.id);
+    });
+
+    function handleKey(e) {
+        if (e.key === "Enter") sendMessage();
+    }
+
+    function sendMessage() {
+        const input = document.getElementById("messageInput");
+        const message = input.value.trim();
+        if (!message) return;
+
+        socket.emit("private_message", {
+            receiver_id: chatReceiver,
+            message: message
+        });
+
+        input.value = "";
+    }
+
+    socket.on("receive_message", function (data) {
+
+        const sender = parseInt(data.sender_id);
+        const receiver = parseInt(data.receiver_id);
+
+        if (
+            (sender === currentUser && receiver === chatReceiver) ||
+            (sender === chatReceiver && receiver === currentUser)
+        ) {
+
+            const msgDiv = document.createElement("div");
+            msgDiv.classList.add("message");
+
+            if (sender === currentUser)
+                msgDiv.classList.add("sent");
+            else
+                msgDiv.classList.add("received");
+
+            // 🔥 FIX: always render text safely
+            if (data.message && data.message !== "[Image]") {
+                const text = document.createElement("div");
+                text.innerText = data.message;
+                msgDiv.appendChild(text);
+            }
+
+            if (data.image) {
+                const img = document.createElement("img");
+                img.src = data.image;
+                img.classList.add("chat-image");
+                msgDiv.appendChild(img);
+            }
+
+            const time = document.createElement("div");
+            time.classList.add("timestamp");
+            time.innerText = data.timestamp;
+            msgDiv.appendChild(time);
+
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    });
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+</script>
+
+{% endblock %}

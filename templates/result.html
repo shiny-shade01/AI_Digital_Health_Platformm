@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card p-4 shadow text-center">
+
+    <h3>Prediction Result</h3>
+
+    <h4 class="mt-3">{{ result.disease }}</h4>
+
+    <h5 class="mt-2">Probability: {{ result.probability * 100 }}%</h5>
+
+    <h5 class="mt-2">
+        Risk:
+        {% if result.risk == "High" %}
+        <span class="badge bg-danger">High</span>
+        {% elif result.risk == "Moderate" %}
+        <span class="badge bg-warning text-dark">Moderate</span>
+        {% else %}
+        <span class="badge bg-success">Low</span>
+        {% endif %}
+    </h5>
+
+    <h5 class="mt-3">Recommended Doctor: {{ result.doctor }}</h5>
+
+    <a href="/patient" class="btn btn-secondary mt-4">Back</a>
+
+</div>
+
+{% endblock %}
